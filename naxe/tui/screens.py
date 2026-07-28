@@ -461,11 +461,26 @@ class HumanActionsScreen(Screen):
                 key=task["id"],
             )
 
+        target_index = 0
         if anchor_id:
             for i, rk in enumerate(table.rows.keys()):
                 if str(rk.value) == anchor_id:
-                    table.move_cursor(row=i)
+                    target_index = i
                     break
+
+        if tasks:
+            table.move_cursor(row=target_index)
+            # DataTable only emits RowHighlighted when the cursor coordinate
+            # actually changes, so a cursor already sitting at (0, 0) (e.g.
+            # on first mount, or when the previously anchored row vanished)
+            # never fires the event even though row 0 renders as highlighted.
+            # Set the selection directly so it can't silently desync from
+            # what's visually shown.
+            self._selected_task_id = tasks[target_index]["id"]
+            self._selected_job_id = tasks[target_index]["job_id"]
+        else:
+            self._selected_task_id = None
+            self._selected_job_id = None
 
         total = len(tasks)
         self.query_one("#actions-header", Static).update(
