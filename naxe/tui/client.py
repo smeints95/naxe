@@ -288,8 +288,6 @@ class RemoteNaxeClient(NaxeClient):
         return None
 
     def get_tasks_for_job(self, job_id: str) -> list[dict]:
-        if job_id in self._tasks_cache:
-            return self._tasks_cache[job_id]
         data = self._call("get_job_status", job_id=job_id)
         self._tasks_cache[job_id] = data.get("tasks", [])
         return self._tasks_cache[job_id]
@@ -308,10 +306,9 @@ class RemoteNaxeClient(NaxeClient):
                 break
         if not job_id:
             return {"edges": [], "blocked_ids": []}
-        if job_id not in self._deps_cache:
-            resp = self._http.get(f"/api/v1/jobs/{job_id}/deps")
-            resp.raise_for_status()
-            self._deps_cache[job_id] = resp.json()
+        resp = self._http.get(f"/api/v1/jobs/{job_id}/deps")
+        resp.raise_for_status()
+        self._deps_cache[job_id] = resp.json()
         return self._deps_cache[job_id]
 
     def get_blocked_task_ids(self, task_ids: list[str]) -> set[str]:
@@ -392,5 +389,4 @@ class RemoteNaxeClient(NaxeClient):
         self._call("add_task_comment", task_id=task_id, author_id="human", author_type="human", content=content)
 
     def rollback(self) -> None:
-        self._tasks_cache.clear()
-        self._deps_cache.clear()
+        pass
