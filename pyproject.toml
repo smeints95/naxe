@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "naxe"
-version = "0.4.1"
+version = "0.4.4"
 description = "Dependency-aware task graph engine for AI agents (MCP server)"
 readme = "README.md"
 license = {text = "AGPL-3.0-only"}
@@ -24,7 +24,7 @@ classifiers = [
 ]
 
 dependencies = [
-    "mcp>=1.0.0",
+    "mcp>=1.0.0,<2.0.0",
     "psycopg[binary]>=3.1",
     "pyyaml>=6.0",
     "rich>=13.9.4",
